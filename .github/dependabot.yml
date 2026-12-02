@@ -10,6 +10,9 @@ updates:
         applies-to: security-updates
         patterns: ["*"]
         update-types: ["minor", "patch"]
+      # react-i18next majors require a matching i18next major, so update them together
+      internationalization:
+        patterns: ["i18next", "react-i18next"]
     ignore:
       # eslint major: peer-dep conflicts (eslint-config-next still pins ^9)
       - dependency-name: "eslint"
