@@ -20,8 +20,9 @@
  * deliberately exact per label rather than a `*.googleusercontent.com` wildcard:
  * other subdomains of that zone serve user-controlled content (Apps Script, Sites).
  *
- * The nginx CSP (`img-src` in nginx.conf) lists the same three zones as a second
- * layer; keep both in step when a host is added.
+ * The web CSPs (`img-src` in nginx.conf, both occurrences, and in the Chrome
+ * extension's `chrome-extension/manifest.json`) list the same three zones as a second
+ * layer; keep all of them in step when a host is added.
  * CWE-200 (thumbnail beacon) / OWASP A03.
  */
 const YOUTUBE_IMAGE_HOST_PATTERNS: readonly RegExp[] = [

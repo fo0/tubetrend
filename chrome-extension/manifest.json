@@ -20,7 +20,7 @@
     "service_worker": "background.js"
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://www.googleapis.com; base-uri 'self'; form-action 'self'; object-src 'none'"
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.ytimg.com https://*.ggpht.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://www.googleapis.com; base-uri 'self'; form-action 'self'; object-src 'none'"
   },
   "permissions": ["tabs"]
 }
