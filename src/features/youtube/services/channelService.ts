@@ -13,6 +13,7 @@ import type {
 } from "@/src/shared/types";
 import { TimeFrame } from "@/src/shared/types";
 import { getCutoffTime, parseISO8601DurationToSeconds } from "@/src/shared/lib/dateUtils";
+import { isYouTubeImageUrl } from "@/src/shared/lib/thumbnailUrl";
 import type {
   YoutubeChannelListResponse,
   YoutubePlaylistItemResource,
@@ -35,17 +36,6 @@ const autocompleteCache = createTtlCache<"results", ChannelSuggestion[]>(
   "results",
 );
 
-/** True only for absolute http(s) URLs — the schemes an `<img src>` may safely load from. */
-function isHttpUrl(value: unknown): boolean {
-  if (typeof value !== "string") return false;
-  try {
-    const { protocol } = new URL(value);
-    return protocol === "http:" || protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Normalize one cached suggestion into the shape `InputSection` renders.
  *
@@ -56,10 +46,9 @@ function isHttpUrl(value: unknown): boolean {
  * execute script, but it does make every keystroke that reopens the dropdown
  * fire an outbound GET to a host the entry's author chose, carrying the
  * victim's IP and User-Agent from inside the app origin — the origin whose
- * localStorage holds the YouTube API key. The nginx CSP
- * (`img-src 'self' data: https:`) allows any https host, so it does not close
- * this on its own, and the Capacitor target, which ships without that nginx
- * config and without a CSP of its own, restricts `img-src` not at all.
+ * localStorage holds the YouTube API key. `isYouTubeImageUrl`
+ * (shared/lib/thumbnailUrl) admits only YouTube image hosts; the nginx CSP
+ * is a second layer only, and the Capacitor target ships without it.
  *
  * Such an entry is KEPT with its thumbnail blanked to `""`: that is exactly the
  * state a suggestion without an avatar already renders in today
@@ -71,15 +60,6 @@ function isHttpUrl(value: unknown): boolean {
  * `https://yt3.ggpht.com/...` avatar or `""`, so this is behavior-equivalent
  * for real data and fails closed.
  *
- * SCOPE, precisely: `isHttpUrl` checks the SCHEME, not the host — like all four
- * siblings. It removes `javascript:` / `data:` / protocol-relative / malformed
- * values, and it is what stops a tampered entry from becoming a non-image sink;
- * it does NOT stop a beacon pointed at an arbitrary `https://` host, and no
- * `img-src` this app ships (`'self' data: https:` in nginx.conf and now in the
- * extension manifest) stops one either. Closing that needs a host allowlist —
- * `i.ytimg.com`, `yt3.ggpht.com`, `*.googleusercontent.com` — applied at all
- * five boundaries and in both CSPs at once, which is a policy change, not a
- * guard tweak. Do not claim here that the beacon is dead; it is narrowed.
  * CWE-200 (thumbnail beacon) / OWASP A03.
  */
 function toSafeSuggestion(value: unknown): ChannelSuggestion | null {
@@ -88,7 +68,7 @@ function toSafeSuggestion(value: unknown): ChannelSuggestion | null {
   return {
     id: item.id,
     title: item.title,
-    thumbnailUrl: isHttpUrl(item.thumbnailUrl) ? (item.thumbnailUrl as string) : "",
+    thumbnailUrl: isYouTubeImageUrl(item.thumbnailUrl) ? item.thumbnailUrl : "",
     handle: typeof item.handle === "string" ? item.handle : undefined,
   };
 }

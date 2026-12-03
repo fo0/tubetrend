@@ -8,35 +8,9 @@
 import { safeRead, safeWrite } from "@/src/shared/lib/storage";
 import { dispatchEvent } from "@/src/shared/lib/eventBus";
 import { STORAGE_KEYS } from "@/src/shared/constants";
+import { isYouTubeImageUrl } from "@/src/shared/lib/thumbnailUrl";
 
 const HIDDEN_HIGHLIGHTS_KEY = STORAGE_KEYS.HIDDEN_HIGHLIGHTS;
-
-/** True only for absolute http(s) URLs — the schemes a rendered subresource may safely come from. */
-function isHttpUrl(value: unknown): boolean {
-  if (typeof value !== "string") return false;
-  try {
-    const { protocol } = new URL(value);
-    return protocol === "http:" || protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-/**
- * True for the `thumbnailUrl` values a genuine hidden-highlight entry can carry:
- * absent, or an absolute http(s) URL.
- *
- * The empty string must stay accepted — `analyzeVideoStats` (trendAnalysisService)
- * falls back to `""` when a video carries no thumbnail at all, and `hide()` copies
- * that value straight through from the highlight card. Older entries may omit the
- * field entirely. Rejecting either would refuse legitimate data, which is why this
- * is deliberately laxer than `isHttpUrl` — the same split dashboardBackupService,
- * favoritesService and useSearch already draw between their two URL guards.
- */
-function isSafeThumbnailUrl(value: unknown): boolean {
-  if (value === undefined || value === null || value === "") return true;
-  return isHttpUrl(value);
-}
 
 export interface HiddenHighlight {
   videoId: string; // Unique video ID (primary key)
@@ -59,10 +33,9 @@ export const hiddenHighlightsService = {
    * there does not execute script, but it does make every render of the modal fire
    * an outbound GET to a host the entry's author chose, carrying the victim's IP and
    * User-Agent from inside the app origin — the origin whose localStorage holds the
-   * YouTube API key. The nginx CSP (`img-src 'self' data: https:`) allows any https
-   * host, so it does not close this on its own, and the Capacitor target, which ships
-   * without that nginx config and without a CSP of its own, restricts `img-src` not at
-   * all.
+   * YouTube API key. `isYouTubeImageUrl` (shared/lib/thumbnailUrl) admits only
+   * YouTube image hosts; the nginx CSP is a second layer only, and the Capacitor
+   * target ships without it.
    *
    * Such an entry is KEPT with its thumbnail dropped: the modal already renders the
    * row without an image when the field is absent, so the beacon dies without the row
@@ -95,10 +68,7 @@ export const hiddenHighlightsService = {
         videoId: item.videoId as string,
         hiddenAt: typeof item.hiddenAt === "number" ? item.hiddenAt : 0,
         videoTitle: typeof item.videoTitle === "string" ? item.videoTitle : undefined,
-        thumbnailUrl:
-          typeof item.thumbnailUrl === "string" && isSafeThumbnailUrl(item.thumbnailUrl)
-            ? item.thumbnailUrl
-            : undefined,
+        thumbnailUrl: isYouTubeImageUrl(item.thumbnailUrl) ? item.thumbnailUrl : undefined,
         sourceLabel: typeof item.sourceLabel === "string" ? item.sourceLabel : undefined,
       }));
   },
