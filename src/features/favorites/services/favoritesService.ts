@@ -2,6 +2,7 @@ import { coerceSearchType, coerceTimeFrame, SearchType, TimeFrame } from "@/src/
 import { safeRead, safeReadRecord, safeWrite } from "@/src/shared/lib/storage";
 import { dispatchEvent } from "@/src/shared/lib/eventBus";
 import { CACHE_TTL, STORAGE_KEYS } from "@/src/shared/constants";
+import { isSafeThumbnailUrl } from "@/src/shared/lib/thumbnailUrl";
 import type { FavoriteCacheEntry, FavoriteConfig } from "../types";
 import type { VideoData } from "@/src/features/videos/types";
 
@@ -26,22 +27,6 @@ function isHttpUrl(value: unknown): boolean {
 }
 
 /**
- * True for the `thumbnailUrl` values a genuine cache entry can carry: absent, or an
- * absolute http(s) URL.
- *
- * The empty string must stay accepted — `analyzeVideoStats` (trendAnalysisService)
- * falls back to `""` when a video carries no thumbnail at all, so real entries do
- * contain it, and `<img src="">` is what the dashboard already renders for those rows
- * today. Older entries may omit the field entirely. Rejecting either would refuse
- * legitimate data, which is why this is deliberately laxer than `isHttpUrl` — the
- * same split dashboardBackupService draws between its two URL guards.
- */
-function isSafeThumbnailUrl(value: unknown): boolean {
-  if (value === undefined || value === null || value === "") return true;
-  return isHttpUrl(value);
-}
-
-/**
  * The favorites cache is localStorage content, i.e. untrusted on-disk input, and
  * `getCache()` is the single read boundary every consumer goes through
  * (FavoriteRow, FavoriteAvatar, DashboardPage, useDashboard, dashboardTopVideos).
@@ -55,12 +40,12 @@ function isSafeThumbnailUrl(value: unknown): boolean {
  *   - `<img src={video.thumbnailUrl}>` (same three components) — an unvalidated value
  *     here does not execute script, but it does make every dashboard render fire an
  *     outbound GET to a host the entry's author chose, carrying the victim's IP and
- *     User-Agent from inside the app origin. The nginx CSP (`img-src 'self' data:
- *     https:`) allows any https host, so it does not close this on its own, and the
- *     Capacitor target, which ships without that nginx config and without a CSP of
- *     its own, restricts `img-src` not at all. Such an entry is KEPT with its thumbnail blanked
- *     to `""`: that is exactly the state a thumbnail-less video already renders in, so
- *     the beacon dies without the row disappearing.
+ *     User-Agent from inside the app origin. `isSafeThumbnailUrl`
+ *     (shared/lib/thumbnailUrl) admits only YouTube image hosts; the nginx CSP is a
+ *     second layer only, and the Capacitor target ships without it. Such an entry is
+ *     KEPT with its thumbnail blanked to `""`: that is exactly the state a
+ *     thumbnail-less video already renders in, so the beacon dies without the row
+ *     disappearing.
  *
  * This closes the third and last boundary this cached-video shape crosses; the
  * backup-import boundary (dashboardBackupService.parse) and the persisted analyser

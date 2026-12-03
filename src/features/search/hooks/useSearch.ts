@@ -14,6 +14,7 @@ import {
 import { CACHE_TTL, STORAGE_KEYS, TIME_FRAMES } from "@/src/shared/constants";
 import { safeRead, safeRemove, safeWrite } from "@/src/shared/lib/storage";
 import { getCutoffTime } from "@/src/shared/lib/dateUtils";
+import { isSafeThumbnailUrl } from "@/src/shared/lib/thumbnailUrl";
 
 export interface SearchState {
   isLoading: boolean;
@@ -87,22 +88,6 @@ function isHttpUrl(value: unknown): boolean {
 }
 
 /**
- * True for the `thumbnailUrl` values a genuine snapshot can carry: absent, or an
- * absolute http(s) URL.
- *
- * The empty string must stay accepted — `analyzeVideoStats` (trendAnalysisService)
- * falls back to `""` when a video carries no thumbnail at all, so real snapshots do
- * contain it, and `<img src="">` is what the analyser already renders for those rows
- * today. Older snapshots may omit the field entirely. Rejecting either would refuse
- * legitimate data, which is why this is deliberately laxer than `isHttpUrl` —
- * the same split dashboardBackupService draws between its two URL guards.
- */
-function isSafeThumbnailUrl(value: unknown): boolean {
-  if (value === undefined || value === null || value === "") return true;
-  return isHttpUrl(value);
-}
-
-/**
  * The persisted snapshot is rehydrated straight into the analyser view, so treat it
  * like any other on-disk input. Two sinks are fed from every entry:
  *   - `<a href={video.url}>` (VideoCard, VideoListTable) — rejecting a non-http(s)
@@ -111,10 +96,9 @@ function isSafeThumbnailUrl(value: unknown): boolean {
  *   - `<img src={video.thumbnailUrl}>` (same two components) — an
  *     unvalidated value here does not execute script, but it does make every analyser
  *     render fire an outbound GET to a host the snapshot's author chose, carrying the
- *     victim's IP and User-Agent from inside the app origin. The nginx CSP
- *     (`img-src 'self' data: https:`) allows any https host, so it does not close this
- *     on its own, and the targets shipping without that nginx config — Capacitor,
- *     Chrome extension — restrict `img-src` not at all.
+ *     victim's IP and User-Agent from inside the app origin. `isSafeThumbnailUrl`
+ *     (shared/lib/thumbnailUrl) admits only YouTube image hosts; the nginx CSP is a
+ *     second layer only, and the Capacitor target ships without it.
  *
  * dashboardBackupService.parse() applies both guards to the backup-import boundary;
  * this is the second boundary the same cached-video shape crosses. Genuine snapshots

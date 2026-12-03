@@ -1,5 +1,6 @@
 import { safeRead, safeReadRecord } from "@/src/shared/lib/storage";
 import { STORAGE_KEYS } from "@/src/shared/constants";
+import { isSafeThumbnailUrl } from "@/src/shared/lib/thumbnailUrl";
 import type { DashboardSortMode, SortOrder } from "@/src/shared/types";
 import type { FavoriteCacheEntry, FavoriteConfig } from "@/src/features/favorites/types";
 
@@ -40,21 +41,6 @@ function isHttpUrl(value: unknown): boolean {
 }
 
 /**
- * True for the `thumbnailUrl` values a genuine export can carry: absent, or an
- * absolute http(s) URL.
- *
- * The empty string must stay accepted — `analyzeVideoStats` (trendAnalysisService)
- * falls back to `""` when a video carries no thumbnail at all, so real exports do
- * contain it, and `<img src="">` is what the dashboard already renders for those
- * rows today. Older backups may omit the field entirely. Rejecting either would
- * refuse legitimate files, which is why this is deliberately laxer than `isHttpUrl`.
- */
-function isSafeThumbnailUrl(value: unknown): boolean {
-  if (value === undefined || value === null || value === "") return true;
-  return isHttpUrl(value);
-}
-
-/**
  * A backup file is untrusted input the user picked from disk — the only externally
  * supplied input this client-only app accepts at all, which makes it the boundary
  * that actually matters (the localStorage boundaries in favoritesService.getCache
@@ -69,15 +55,17 @@ function isSafeThumbnailUrl(value: unknown): boolean {
  *   - `<img src={video.thumbnailUrl}>` (same three components) — an unvalidated value
  *     here does not execute script, but it does make every dashboard render fire an
  *     outbound GET to a host the author of the backup file chose: a beacon confirming
- *     the import, with the victim's IP and User-Agent, from inside the app origin. The
- *     nginx CSP (`img-src 'self' data: https:`) allows any https host, so it does not
- *     close this on its own, and the Capacitor target, which ships without that nginx
- *     config and without a CSP of its own, restricts `img-src` not at all.
+ *     the import, with the victim's IP and User-Agent, from inside the app origin.
+ *     `isSafeThumbnailUrl` (shared/lib/thumbnailUrl) admits only YouTube image hosts;
+ *     the nginx CSP is a second layer only, and the Capacitor target ships without it.
  *
  * Genuine exports only ever contain `https://www.youtube.com/watch?v=<id>` for `url`
- * (built in trendAnalysisService) and an `https://i.ytimg.com/...` thumbnail or `""`,
- * so rejecting anything else is behavior-equivalent for real backups and fails closed:
- * an invalid file is refused whole, exactly as it already was for a bad `url`.
+ * (built in trendAnalysisService) and a YouTube image thumbnail or `""`. A bad `url`
+ * refuses the file whole: a link that cannot be navigated safely has no usable
+ * remainder. A thumbnail off the allowlist is blanked to `""` instead (see
+ * `withSafeThumbnails`) — the state a thumbnail-less video already renders in — so a
+ * genuine backup is never refused over an image host. The favorites-cache read
+ * boundary (favoritesService.getCache) applies the same thumbnail guard again.
  * CWE-79 (url sink) / CWE-200 (thumbnail beacon) / OWASP A03.
  */
 function hasOnlySafeVideoUrls(favoritesCache: Record<string, unknown>): boolean {
@@ -86,12 +74,32 @@ function hasOnlySafeVideoUrls(favoritesCache: Record<string, unknown>): boolean 
     if (videos === undefined || videos === null) continue;
     if (!Array.isArray(videos)) return false;
     for (const video of videos) {
-      const candidate = video as { url?: unknown; thumbnailUrl?: unknown } | null | undefined;
+      const candidate = video as { url?: unknown } | null | undefined;
       if (!isHttpUrl(candidate?.url)) return false;
-      if (!isSafeThumbnailUrl(candidate?.thumbnailUrl)) return false;
     }
   }
   return true;
+}
+
+/**
+ * Copy of `favoritesCache` with every video thumbnail that fails `isSafeThumbnailUrl`
+ * blanked to `""`. Runs after `hasOnlySafeVideoUrls`, so every `videos` value is an
+ * array of objects or absent. Entries without a `videos` array are passed through as-is.
+ */
+function withSafeThumbnails(favoritesCache: Record<string, unknown>): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(favoritesCache)) {
+    const videos = (entry as { videos?: unknown } | null | undefined)?.videos;
+    if (!Array.isArray(videos)) {
+      result[key] = entry;
+      continue;
+    }
+    const safeVideos = videos.map((video: { thumbnailUrl?: unknown }) =>
+      isSafeThumbnailUrl(video.thumbnailUrl) ? video : { ...video, thumbnailUrl: "" },
+    );
+    result[key] = { ...(entry as object), videos: safeVideos };
+  }
+  return result;
 }
 
 /**
@@ -189,6 +197,9 @@ export const dashboardBackupService = {
           ...(parsed as DashboardBackupPayload),
           data: {
             ...(parsed as DashboardBackupPayload).data,
+            favoritesCache: withSafeThumbnails(
+              parsed.data.favoritesCache as Record<string, unknown>,
+            ) as DashboardBackupPayload["data"]["favoritesCache"],
             dashboard: dashboard ?? undefined,
           },
         },
