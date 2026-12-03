@@ -55,7 +55,8 @@
     "brace-expansion@1": "^1.1.12",
     "brace-expansion@2": "^2.0.2",
     "brace-expansion@3": "^3.0.1",
-    "brace-expansion@4": "^4.0.1"
+    "brace-expansion@4": "^4.0.1",
+    "tar@7": "^8.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
