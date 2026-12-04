@@ -68,15 +68,23 @@ No test runner is configured (`agent_docs/testing.md`), so these are the whole g
 
 ### 5. Verify scope
 
-Run `git status` and verify no unexpected `.claude/**`, `CLAUDE.md`, `AGENTS.md`, or `agent_docs/**` changes are staged — if a tool (or anything else) touched them and they weren't the point of the task, revert with `git checkout -- <paths>` before committing.
+Run `git status` and verify no unexpected `.claude/**`, `CLAUDE.md`, `AGENTS.md`, or `agent_docs/**` changes are staged — if a tool (or anything else) touched them and they weren't the point of the task, revert with `git checkout -- <paths>` before committing. A project skill this work wrote or corrected under `agent_docs/memory_process.md → Project skills` is expected, not reverted.
 
 ### 5b. Context budget check
 
 ```bash
-wc -c CLAUDE.md MEMORY.md SCRATCHPAD.md 2>/dev/null
+wc -c CLAUDE.md MEMORY.md SCRATCHPAD.md README.md 2>/dev/null
 ```
 
 Over 14,000 / 16,000 / 8,000 chars → offload per `agent_docs/context_budget.md` **now**, in this commit: move content to `agent_docs/` (or `docs/adr/`, `agent_docs/memory_archive/`) and leave a one-line pointer. Never delete to fit. This is the closure gate that keeps the always-loaded files from drifting — deferring it just moves the cost to every future session.
+
+`README.md` over 12,000 chars, or this work added reference detail to it → move the reference sections to `docs/` per `agent_docs/context_budget.md → README.md`, in this commit.
+
+An ADR this work wrote or changed: its file over 8,000 chars (`wc -c`) → move its detail sections per `agent_docs/adr_template.md → Head, details and index`, and its row in `docs/adr/README.md` is current — both in this commit.
+
+### 5c. Skill check
+
+`agent_docs/memory_process.md → Project skills` decides, for this work alone. Open it only when the work used a skill and had to deviate from it, renamed a command or path a skill names, or worked a multi-step procedure out; what happens then — unattended included — is stated there, and a skill is written only for a procedure that clears all four threshold points. Most work ends this step with nothing to do, and then the report does not mention it. A skill written, corrected or deleted is named in the report's first line; a deletion's evidence goes into the commit body.
 
 ### 6. Commit uncommitted changes (if any)
 
@@ -86,17 +94,14 @@ Over 14,000 / 16,000 / 8,000 chars → offload per `agent_docs/context_budget.md
 
 ### 7. Push
 
+- **Identity first** (`agent_docs/autonomy.md → Commit identity`): `git log --format='%an <%ae> | %cn <%ce>' HEAD --not --remotes=origin` lists the commits no remote branch holds yet. Every line carries `git config user.name` `<git config user.email>` on both sides; a `user.*` value this session wrote into a git config is removed first (`git config --show-origin --get-all user.email` names the file). A line that differs: rewrite with `git rebase -r -x 'git branch -r --contains HEAD | grep -q . || git commit --amend --no-edit --reset-author' $(git merge-base HEAD origin/<default branch>)`, which leaves every commit a remote holds untouched, and check again. A rebase that stops is aborted. Nothing is pushed until every line holds.
 - **Feature branch:** `git push` (use `git push -u origin <branch>` on first push) — **only if explicitly asked**. Project rule per CLAUDE.md → _Workflow Triggers_: do NOT push unless the user requests it.
 - **Main branch:** never push without explicit user command, and never on red.
 - **Never force-push** unless user explicitly requests.
 
 ### 8. Suggest PR + CI (feature branch only)
 
-After push on a feature branch, suggest follow-ups — do NOT run them automatically:
-
-- Print: `Run /pr to handle the PR (auto-detects: create / update / status).`
-- Print: `Run /ci to check the build (auto-detects: status / logs / fix).`
-- The PR skill (`.claude/skills/pr/SKILL.md`) and CI skill (`.claude/skills/ci/SKILL.md`) auto-route by state. Done-skill never invokes them directly.
+After push on a feature branch the follow-ups are `/pr`, then `/ci` — named in the report's `Next:` line (step 10), never run from here and never printed beside the report. Both skills auto-route by state.
 
 ### 9. Close related GitHub issue (if applicable)
 

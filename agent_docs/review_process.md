@@ -67,6 +67,7 @@ Apps in this workspace are built and verified by AI agents end-to-end. Tests mus
 - **Zero-cost** — no real YouTube API calls (would burn user quota), no real cloud resources, no production data writes.
 - **Deterministic** — fake clocks, fake random, in-memory storage adapters, mocked event bus, mocked YouTube API client.
 - **Self-contained** — runnable on every change as part of the standard test command.
+- **Fast** — budget: a CI job ≤ ~5 min, a pull-request run ≤ ~10 min, judged on the median of its recent green runs as the run history reports them — never by starting a run to measure. The runner uses every core it gets (an explicit worker count where its default leaves cores idle — a runner that keeps one core back runs one worker on a 2-vCPU machine), and a test pays no cost it does not assert: no real wait, no production-strength hash or backoff — a seam instead. Over budget: name the dominant step and its cause and fix it there; a faster test keeps every case and assertion, and a new job cut (sharding) renames the checks a merge rule reads, so the owner decides it. **Never by checking less:** no test skipped, deselected or deleted, no stage dropped, no timeout lowered.
 
 External boundaries (YouTube API, localStorage, event bus) → always mock or use ephemeral in-memory fakes. Real-service smoke/E2E tests only on explicit user request, never as default automated check. If a planned test would hit a paid or production resource, replace it with a mocked equivalent or move it to a manual checklist.
 
@@ -171,15 +172,17 @@ Summary: X categories checked | Y fixed | Z deferred -> Backlog | N dropped at t
 | P1 findings | Fix by default. Defer only if effort is clearly disproportionate — document reasoning in Backlog |
 | P2 findings | Fix if trivial (<5 min). Otherwise defer to Backlog                                              |
 
+A fix that grows into restructuring is a refactoring — `agent_docs/refactoring_guidelines.md` says when one happens and how.
+
 ## Regression & Complexity QA
 
 After all review fixes are applied, re-read the full implementation one more time:
 
-| Check                      | What to look for                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------------------- |
-| **Regressions**            | Did a fix break existing behavior? Changed return values, removed fallbacks, altered control flow? |
-| **Unnecessary complexity** | Did the implementation add indirection or branching that isn't needed?                             |
-| **Consistency**            | Do the changes fit the patterns in surrounding code?                                               |
+| Check                      | What to look for                                                                                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Regressions**            | Did a fix break existing behavior? Changed return values, removed fallbacks, altered control flow?                                                                            |
+| **Unnecessary complexity** | Did the implementation add indirection or branching that isn't needed?                                                                                                        |
+| **Consistency**            | Do the changes fit the surrounding code only where it keeps the documented rules and the owner's latest request? A pattern that breaks them is a finding, never one to match. |
 
 Rules:
 
@@ -188,7 +191,7 @@ Rules:
 
 ## UI Review (only when UI code changed)
 
-Three axes, in this priority order: **accessibility** → **responsiveness** → **consistency with the project's existing patterns** (Tailwind v4 design system, `dark:` variants, Inter font). Apply current standards for each; findings take the severity the definitions above give them (an unreachable control is a bug, not a nit). Where `.claude/skills/ui-mockup/SKILL.md` exists, its _UI rules_ are the house decisions the consistency axis reads against.
+**The owner's rules first.** Where `.claude/skills/ui-mockup/SKILL.md` exists, its _UI rules_ are the house decisions every changed screen is checked against, one rule at a time; a violation is at least P1, and so is a doc the change contradicts without correcting it, or an Accepted ADR it contradicts that no owner request in chat superseded — the fix keeps the ADR and proposes the superseding one (`agent_docs/adr_template.md → Lifecycle`). **Then two axes, in this order:** **accessibility**, which adds no visible prose — the detail goes into accessible names and tooltips, visible text never grows for it — then **responsiveness**. Apply current standards for both; findings take the severity the definitions above give them (an unreachable control is a bug, not a nit). An existing screen is precedent only where it keeps the house rules; one that breaks them is a finding, never a pattern to match. This repo's UI stack for both axes: the Tailwind v4 design system, `dark:` variants, the Inter font.
 
 ## Subagent Delegation
 
@@ -196,7 +199,7 @@ Three axes, in this priority order: **accessibility** → **responsiveness** →
 
 **The review itself is delegated, and to a different agent than wrote the code.** A fresh-context reviewer reads the diff without holding the author's intent, which is why it finds what self-critique does not; the author re-reading its own work verifies what it meant, not what it wrote. Where a change can fail in more than one way, seat _distinct_ lenses from the roster (`architect`, `domain`, `security`, `docs`) rather than a second reviewer with the same one — agreement between identical lenses is not evidence of correctness. The orchestrator still owns the process: it reads the returned diffs, decides what the findings mean, and holds the commit gate.
 
-**The role carries the lens.** The roster and the seat criterion per role are canonical in `CLAUDE.md → Subagents` (the wave report names the role, so the vocabulary is closed there); this table says what each lens looks at. A role is _how the assignment is framed_, not a separate mechanism: it goes to the Opus seat its weight calls for, whose brief names the lens, the standard it answers to, and what its return must contain:
+**The role carries the lens.** The roster and the seat criterion per role are canonical in `CLAUDE.md → Subagents` (the wave report names the role, so the vocabulary is closed there); this table says what each lens looks at. A role is _how the assignment is framed_, not a separate mechanism: it goes to the seat its weight calls for, whose brief names the lens, the standard it answers to, and what its return must contain:
 
 | Role          | Lens it applies                                                                         |
 | ------------- | --------------------------------------------------------------------------------------- |
@@ -208,13 +211,13 @@ Three axes, in this priority order: **accessibility** → **responsiveness** →
 | `docs`        | What a reader needs that the diff does not say                                          |
 | `security`    | Trust boundaries, untrusted input, secrets → `.claude/skills/basic-sec-review/SKILL.md` |
 
-Roles are lenses, not a standing panel: a typo fix needs `implementer` and `reviewer`, a new integration may need five. Repo-local roles go in `.claude/agents/*.md` only for a role _this_ repo seats often enough to be worth a file, and only fixed at `model: opus` and `effort: high` or above; role-framed assignments cover the rest and cannot drift out of date.
+Roles are lenses, not a standing panel: a typo fix needs `implementer` and `reviewer`, a new integration may need five. Repo-local roles go in `.claude/agents/*.md` only for a role _this_ repo seats often enough to be worth a file, and only fixed at the `model:` and `effort:` of one of the seats there; role-framed assignments cover the rest and cannot drift out of date.
 
-**The seat carries the effort.** The `subagent_type` is one of the four seats in `.claude/agents/` — `opus-high`, `opus-xhigh`, `opus-max`, `opus-medium` — and each seat's `description` says which work it takes; the policy behind them (floor, the one seat below it, the types that never run) is the skill's contract, item 4.
+**The seat carries model and effort.** The `subagent_type` is one of the seats in `.claude/agents/` — `opus-high`, `fable-medium`, `fable-high`, `opus-medium` to watch a pipeline or collect raw data, or a Fable seat's fallback when Fable cannot run — and each seat's `description` says which work it takes, a Fable seat's also which `opus-*` seat takes over when Fable cannot run; the policy behind them (floor, fallback, the types that never run) is the skill's contract, item 4.
 
 ## Subagent Selection Rules
 
-- **Classify before every spawn, in doubt `opus-high`** — each seat's description names the work it takes. A plan before non-trivial implementation is `opus-xhigh` work, and the plan then goes to `opus-high` for execution — acting on it in the main thread is plain behavior, for `/orca off` only.
+- **Classify before every spawn, in doubt `opus-high`** — each seat's description names the work it takes. A plan before non-trivial implementation is `fable-medium` work, and the plan then goes to `opus-high` for execution — acting on it in the main thread is plain behavior, for `/orca off` only.
 - **Parallelize independent work** — multiple Agent calls in one message when no dependencies exist.
 - **In orchestrator mode, raw material in bulk is task work.** Long logs, transcripts or many files go to a subagent; a short search, a known file read for a short unit (the skill's contract, item 1) and the _verification_ reads — `git status`, `git diff`, reading a returned change — are the orchestrator's own. `/orca off` restores plain behavior.
 - **Pass full context** — subagents have no conversation history. Include the goal, file paths, line numbers, the known facts, what was already tried, and the return format (the skill's contract, item 7).
@@ -234,4 +237,4 @@ Only commit when:
 - [ ] Commit message follows Conventional Commits
 - [ ] UI review done (if UI changed)
 
-<!-- Generated by claude-code-optimizer v1.72.0 -->
+<!-- Generated by claude-code-optimizer v1.91.0 -->

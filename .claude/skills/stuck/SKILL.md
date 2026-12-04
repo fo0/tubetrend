@@ -53,15 +53,13 @@ If you can't articulate the attempts as distinct approaches → that itself is t
 
 ### 3. Diagnose Loop Type
 
-| Pattern                                         | Likely cause                                 | Action                                     |
-| ----------------------------------------------- | -------------------------------------------- | ------------------------------------------ |
-| Same fix re-applied because tests still fail    | Test is wrong, not the code                  | Question the test                          |
-| Lint passes locally, fails in CI                | Tooling-version drift                        | Pin versions, check `package.json` engines |
-| Import / module-not-found that "should work"    | Cache, build artifacts, stale lockfile       | `rm -rf node_modules dist && npm ci`       |
-| Type error surviving every cast                 | Wrong type model, not wrong cast             | Step back, redesign types                  |
-| Test flake (passes/fails non-deterministically) | Async race / shared state / clock dependency | Treat as flake → BACKLOG.md                |
-| Network / external-API error                    | Unmocked YouTube API call                    | Mock the API layer                         |
-| Build infra (timeout / OOM / runner)            | NOT a code defect                            | Surface to CI skill, do not "fix" code     |
+| Pattern                                         | Likely cause                                 | Action                                 |
+| ----------------------------------------------- | -------------------------------------------- | -------------------------------------- |
+| Same fix re-applied because tests still fail    | Test is wrong, not the code                  | Question the test                      |
+| Type error surviving every cast                 | Wrong type model, not wrong cast             | Step back, redesign types              |
+| Test flake (passes/fails non-deterministically) | Async race / shared state / clock dependency | Treat as flake → BACKLOG.md            |
+| Network / external-API error                    | Unmocked YouTube API call                    | Apply autonomy + zero-cost rule — mock |
+| Build infra (timeout / OOM / runner)            | NOT a code defect                            | Surface to CI skill, do not "fix" code |
 
 ### 4. Surface to User
 
