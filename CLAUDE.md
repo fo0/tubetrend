@@ -2,11 +2,11 @@
 
 ## Session Start — Read Order
 
-`MEMORY.md` → `SCRATCHPAD.md`; `BACKLOG.md` only when prior findings come up; skip what is missing. `agent_docs/*` and skills load on demand, never up front — the Tier-1 SessionStart hook prints the reminder. Never suggest `/clear` or `/compact` — the user runs them; keep the state in `SCRATCHPAD.md`, `BACKLOG.md` or `MEMORY.md` as you go.
+`MEMORY.md` → `SCRATCHPAD.md`; `BACKLOG.md` only when prior findings come up; skip what is missing. `agent_docs/*` loads on demand. Never suggest `/clear` or `/compact` — the user runs them; keep the state in `SCRATCHPAD.md`, `BACKLOG.md` or `MEMORY.md` as you go.
 
 ## Workflow Triggers
 
-Skills (`.claude/skills/<name>/SKILL.md`): `done` ("done" / "fertig") · `pr` · `basic-review` · `basic-sec-review` · `rollback` · `ci` · `stuck` · `beacon` ("check dependencies") · `scheduler` (bare `/loop`: `.claude/loop.md`) · `orca` (`/orca <objective>`) · `ui-mockup` (views, mockups). Diagram → `agent_docs/diagram_prompt.md`. Findings → `BACKLOG.md`, knowledge → `MEMORY.md` / `SCRATCHPAD.md` (`agent_docs/backlog_process.md`, `agent_docs/memory_process.md`).
+Skills (`.claude/skills/<name>/SKILL.md`): `done` ("done" / "fertig") · `pr` · `basic-review` · `basic-sec-review` · `rollback` · `ci` · `stuck` · `beacon` ("check dependencies") · `scheduler` (bare `/loop`: `.claude/loop.md`) · `orca` (`/orca <objective>`) · `ui-mockup` (views, mockups, UI rules). Diagram → `agent_docs/diagram_prompt.md`. Findings → `BACKLOG.md`, knowledge → `MEMORY.md` / `SCRATCHPAD.md`, a recurring procedure → a project skill past its threshold (`agent_docs/backlog_process.md`, `memory_process.md`).
 
 **Project rule:** `done` never pushes unless asked and never auto-runs `basic-review`.
 
@@ -39,10 +39,10 @@ Edge cases: `agent_docs/autonomy.md → Autonomy`.
 
 ## Handoff Prompt — when a turn ends on a decision or a next step
 
-A turn that hands a decision back or names a next step / recommendation ends with **exactly one** ready-to-send prompt: your recommendation, not a menu, complete enough that pasting it is the whole instruction, placed last. **Never two** — no second command, no second block; alternatives go _above_ it as one-line prose (`A — <label>`). **One single line, no line breaks, ≤ 4000 characters**: a slash command takes the rest of the message as its argument, so a line break or the cap loses the goal after the paste. Join the parts with `. ` and `·`; too long → narrow _In scope_, never a second message.
+A turn that hands a decision back or names a next step / recommendation ends with **exactly one** ready-to-send prompt: your recommendation, not a menu, complete enough that pasting it is the whole instruction, placed last. **Never two** — no second command, no second block; alternatives go _above_ it as one-line prose (`A — <label>`). **One single line, no line breaks, ≤ 4000 characters.** Join the parts with `. ` and `·`; too long → narrow _In scope_, never a second message.
 
 ```
-/goal <objective in one sentence> — <the recommended path>. In scope: <...>. Out of scope: <...>. Steps: <1 … n>. /basic-review after every step, one overall review over the combined diff at the end by an agent that wrote none of it, then /done. Done when: <observable condition>.
+/goal <objective in one sentence> — <the recommended path>. In scope: <...>. Out of scope: <...>. Steps: <1 … n>. /basic-review per milestone (≤5 packages), an overall review of the combined diff by an agent that wrote none of it, then /done. Done when: <observable condition>.
 ```
 
 | The work                                                    | The line starts with                              |
@@ -55,7 +55,7 @@ A turn that hands a decision back or names a next step / recommendation ends wit
 
 ## Subagents — orchestrator mode is the default
 
-**Every session starts in orchestrator mode, width 5:** the main agent decomposes, does units of about five tool calls and one file, verifies returned diffs, runs the gates and relays results, never blocking the chat; only work that waits long, reads raw material in bulk or implements across files goes to subagents. Every subagent is an Opus seat from `.claude/agents/`: `opus-high` the default and floor, `opus-xhigh` / `opus-max` for heavy work, `opus-medium` only to watch a pipeline — never `general-purpose`, `Explore`, `Plan`, a fork, or a `model` / `effort` on the call (no seat listed: skill item 4). `/orca <N>` (1–10) sets the width, `/orca off` drops to plain behavior for this session; `/orca <objective>` / `/orca <N> <objective>` runs an objective. Seat only what the change calls for:
+**Every session starts in orchestrator mode, width 5:** the main agent decomposes, does units of about five tool calls and one file, verifies returned diffs, runs the gates and relays results, never blocking the chat; only work that waits long, reads raw material in bulk or implements across files goes to subagents. Every subagent is a seat from `.claude/agents/`: `opus-high` the default and floor, `fable-medium` for heavy work, `fable-high` by exception, `opus-medium` only to watch a pipeline or collect raw data (skill item 12) — never `general-purpose`, `Explore`, `Plan`, a fork, or a `model` / `effort` on the call (no seat listed: skill item 4). `/orca <N>` (1–10) sets the width, `/orca off` drops to plain behavior for this session; `/orca <objective>` / `/orca <N> <objective>` runs an objective. Keep packages small, build only what the goal needs, seat only what the change calls for:
 
 | Role          | Earns a seat when                                   |
 | ------------- | --------------------------------------------------- |
@@ -67,7 +67,7 @@ A turn that hands a decision back or names a next step / recommendation ends wit
 | `docs`        | a documented interface or contract changes          |
 | `security`    | trust boundaries, untrusted input, secrets          |
 
-Contract: `.claude/skills/orca/SKILL.md`; seats: `.claude/agents/opus-*.md`.
+Contract: `.claude/skills/orca/SKILL.md`.
 
 ## Tech Stack
 
@@ -109,6 +109,7 @@ Repo-wide bullets (naming, imports, styling / state, toolchain traps, max file l
 - **Branches:** `feat/` · `fix/` · `refactor/` · `chore/` · `docs/` · `dependabot/**`, agent work on `claude/<topic>` · **Commits:** Conventional Commits `type(scope): description`, issues as `#42` · **Merge:** squash
 - **Cloud / routine runs** start on `claude/<topic>` unless the task names a branch (`agent_docs/autonomy.md → Branch rule`).
 - **Issues:** work off the default branch starts from an issue — an open one with the same goal, else a new one; routine runs and a task naming its issue keep their own. Commits, PR (`Closes #n`), a branch you name and chat reference it (`agent_docs/autonomy.md → Issue-based work`).
+- **Pushes:** CI (open PR, default branch) gets only finished work past the _Commands_ chain; orca steps check their blast radius (item 13).
 - **Dependencies:** new runtime ones only after user approval with reasoning, dev / tooling ones without; always commit `package-lock.json`. Dependabot PRs route through `pr`.
 - **No formatting guard installed** — `npm run format` before every commit is it (`agent_docs/ci_formatting_guard.md`); never `--no-verify`.
 
@@ -134,7 +135,7 @@ Catalog, unattended reach, trigger-tool allowlist and its local-only, additive s
 
 ## Architecture Decisions
 
-ADRs in `docs/adr/`: grep them before contradicting one; reverse one only by superseding it (`agent_docs/adr_template.md → Lifecycle`).
+ADRs in `docs/adr/`: grep them before contradicting one; reverse one only by superseding it — only an owner request in chat suffices (`agent_docs/adr_template.md → Lifecycle`).
 
 ## Documentation Rules
 
@@ -144,4 +145,4 @@ After a code change, update only what it changed: `README.md` · `BACKLOG.md` ·
 
 `CLAUDE.md` loads every turn: **12k** target, offload at **14k**, hard 16k. `MEMORY.md` / `SCRATCHPAD.md` load at session start: 8k / 4k target, offload at 16k / 8k. Over → **move** content out and leave a one-line pointer, never delete to fit — ladder: `agent_docs/context_budget.md`.
 
-<!-- Generated by claude-code-optimizer v1.72.0 -->
+<!-- Generated by claude-code-optimizer v1.91.0 -->
