@@ -98,3 +98,5 @@ jobs:
           # 2. Caching aktivieren für schnellere Builds
           cache-from: type=gha
           cache-to: type=gha,mode=max
+        env:
+          DOCKER_BUILD_RECORD_RETENTION_DAYS: 7

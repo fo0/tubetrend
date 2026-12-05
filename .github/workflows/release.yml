@@ -96,6 +96,7 @@ jobs:
           name: tubetrend-chrome-extension
           path: tubetrend-chrome-extension.zip
           if-no-files-found: error
+          retention-days: 7
 
   build-android:
     needs: prepare
@@ -149,6 +150,7 @@ jobs:
           name: tubetrend-android
           path: TubeTrend-*-Android.apk
           if-no-files-found: error
+          retention-days: 7
 
   release:
     needs: [prepare, build-extension, build-android]
