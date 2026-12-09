@@ -1,7 +1,7 @@
 # Multi-stage Dockerfile for building a Vite React app and serving it via Nginx
 
 # 1) Build stage
-ARG NODE_VERSION=22-alpine
+ARG NODE_VERSION=24-alpine
 FROM node:${NODE_VERSION} AS builder
 
 # Build arguments for git info (passed from CI)

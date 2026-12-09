@@ -71,7 +71,7 @@ Contract: `.claude/skills/orca/SKILL.md`.
 
 ## Tech Stack
 
-TypeScript ~6.0.3 (strict) · React ^19.2 · Vite ^8.3 · Tailwind CSS v4 (`@tailwindcss/vite`) · i18next ^27 · Node.js 22+ · npm (`package-lock.json`) · ESLint 10 flat config + Prettier 3.9.9 (pinned) · **no test framework**.
+TypeScript ~6.0.3 (strict) · React ^19.2 · Vite ^8.3 · Tailwind CSS v4 (`@tailwindcss/vite`) · i18next ^27 · Node.js 24+ · npm (`package-lock.json`) · ESLint 10 flat config + Prettier 3.9.9 (pinned) · **no test framework**.
 
 ## Project Overview
 

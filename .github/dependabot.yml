@@ -25,7 +25,7 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
-      # @types/node major: must track the Node 22 runtime, not the latest major
+      # @types/node major: must track the Node 24 runtime, not the latest major
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"

@@ -38,7 +38,7 @@ docker run -d -p 8889:80 tubetrend
 ```
 
 The two `--build-arg` values only stamp the build-info footer — omit them and they default to
-`unknown`. A third arg, `NODE_VERSION` (default `22-alpine`), selects the builder base image. The
+`unknown`. A third arg, `NODE_VERSION` (default `24-alpine`), selects the builder base image. The
 container serves the static build through Nginx on port `80` and reads **no** environment variables
 at runtime. Full build-arg table: [`agent_docs/env-vars.md`](agent_docs/env-vars.md).
 
@@ -70,7 +70,7 @@ Download the `.apk` from [Releases](https://github.com/fo0/tubetrend/releases).
 
 To build from source:
 
-**Prerequisites:** Node.js v22+, JDK 21 (Temurin), and the Android SDK (Android Studio or
+**Prerequisites:** Node.js v24+, JDK 21 (Temurin), and the Android SDK (Android Studio or
 `cmdline-tools` with `ANDROID_HOME` set). The Gradle build needs all three — Node alone is not
 enough. See `.github/workflows/android-release.yml` for the exact toolchain CI uses.
 
@@ -89,7 +89,7 @@ signing keystore.
 
 **Install as a Chrome browser extension:**
 
-**Prerequisites:** Node.js v22+ (only for building from source — the pre-built ZIP linked below
+**Prerequisites:** Node.js v24+ (only for building from source — the pre-built ZIP linked below
 needs nothing installed)
 
 ```bash
@@ -112,7 +112,7 @@ Or download the pre-built `tubetrend-chrome-extension.zip` from [Releases](https
 
 ### Option 5: Run from Source
 
-**Prerequisites:** Node.js v22+
+**Prerequisites:** Node.js v24+
 
 ```bash
 git clone https://github.com/fo0/tubetrend.git

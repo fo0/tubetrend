@@ -50,7 +50,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       # Read the pinned version out of package.json rather than hardcoding it,
       # so this job can never drift from the Prettier `npm run format` applies.
