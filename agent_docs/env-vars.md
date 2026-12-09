@@ -47,7 +47,7 @@ Dockerfile `ENV`). The `ELECTRON` and `VITE_DEV_SERVER_URL` variables went with 
 
 | Build arg         | Description                               | Default     | Maps to                |
 | ----------------- | ----------------------------------------- | ----------- | ---------------------- |
-| `NODE_VERSION`    | Base image tag for the builder stage      | `22-alpine` | — (image tag only)     |
+| `NODE_VERSION`    | Base image tag for the builder stage      | `24-alpine` | — (image tag only)     |
 | `GIT_COMMIT_HASH` | Commit stamped into the build-info footer | `unknown`   | `VITE_GIT_COMMIT_HASH` |
 | `GIT_BRANCH`      | Branch stamped into the build-info footer | `unknown`   | `VITE_GIT_BRANCH`      |
 

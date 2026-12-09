@@ -6,7 +6,7 @@ Thank you for your interest in contributing to TubeTrend! This document provides
 
 ### Prerequisites
 
-- Node.js 22 or higher
+- Node.js 24 or higher
 - npm
 
 ### Development Setup

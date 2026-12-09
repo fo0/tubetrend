@@ -6,7 +6,7 @@ notes an agent needs before touching anything; the rest lives here. Platform/bui
 
 ## Toolchain
 
-- **Node.js 22+** is required. CI and the Docker build install with `npm ci` (lockfile v3), never `npm install`.
+- **Node.js 24+** is required. CI and the Docker build install with `npm ci` (lockfile v3), never `npm install`.
 - **`noUnusedLocals` / `noUnusedParameters` are on** — an unused variable is a **type error**, not a warning. It fails
   `npm run typecheck` and therefore the build, not just the linter.
 - **`moduleResolution: "bundler"`** — any tool that assumes Node-style resolution (older Jest setups, some codemods)

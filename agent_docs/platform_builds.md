@@ -14,13 +14,13 @@ TubeTrend ships one web build (`dist/`) that every other target wraps. Nothing u
 | Styling         | Tailwind CSS (`@tailwindcss/vite`) | ^4.3.1    |
 | i18n            | i18next + react-i18next            | ^27 / ^18 |
 | Icons           | Lucide React                       | ^1.52.0   |
-| Runtime         | Node.js                            | 22+       |
+| Runtime         | Node.js                            | 24+       |
 | Package Manager | npm (lockfile v3)                  | —         |
 | Formatter       | Prettier (pinned, no caret)        | 3.9.9     |
 | Linter          | ESLint 10 flat config              | ^10.16    |
 | Test Framework  | none (Vitest recommended)          | —         |
 
-Distribution wrappers: Capacitor ^8 (Android / ChromeOS), a Manifest-V3 Chrome extension and a multi-stage
+Distribution wrappers: Capacitor ^9 (Android / ChromeOS), a Manifest-V3 Chrome extension and a multi-stage
 Docker image — all wrapping the same `dist/`. The Electron desktop target was removed on 2026-10-18 (#591).
 
 ## Commands
@@ -55,7 +55,7 @@ docker-compose up         # Run production image at http://localhost:8889
 
 ## Docker
 
-- Multi-stage: `node:22-alpine` (builder) → `nginx:alpine` (runner).
+- Multi-stage: `node:24-alpine` (builder) → `nginx:alpine` (runner).
 - Git info passed as build args (`GIT_COMMIT_HASH`, `GIT_BRANCH`).
 - Published image: `ghcr.io/fo0/tubetrend:latest`.
 - Port mapping: container `80` → host `8889`.
@@ -70,6 +70,15 @@ docker-compose up         # Run production image at http://localhost:8889
   `actions/setup-java@v5` (`java-version: "21"`) and `android-actions/setup-android@v4`; the same
   requirement applies to the `build-android` job in `release.yml`. Without them
   `npm run cap:build:debug` fails at `./gradlew`, not at the Vite build.
+- **Capacitor 9 toolchain** — `@capacitor/cli` 9 declares `engines.node >=24`, so every `npx cap …`
+  call (the `cap:*` scripts, `release.yml`, `android-release.yml`) needs Node 24; on Node 22 the CLI
+  exits 1 before it syncs anything. `android/` follows the Capacitor 9 template: Gradle wrapper
+  9.8.2, Android Gradle Plugin 9.4.1, `compileSdkVersion` 37 and `minSdkVersion` 26 (Android 8.0)
+  in `android/variables.gradle`, JDK 21 unchanged. `app/build.gradle` no longer sets a target SDK:
+  under AGP 9 it follows `compileSdk`. `MainActivity` calls `EdgeToEdge.enable(this)`, and the
+  release build type runs R8 (`minifyEnabled true`). A Capacitor major is migrated with
+  `npx cap migrate`, not by bumping the three packages alone — the Gradle files, the wrapper and
+  `MainActivity` change with it.
 - **ChromeOS-optimized `AndroidManifest.xml`** — resizable activity, freeform window support.
 - **Icon** — the launcher icons are the committed `mipmap-*` resources under `android/app/src/main/res/`.
 - **Signing** — currently unsigned (debug key). Production Play Store distribution requires a signing keystore.
