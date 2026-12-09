@@ -41,8 +41,8 @@
     "build:extension": "vite build && node scripts/build-extension.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.3",
-    "@capacitor/core": "^8.6.3",
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
     "@fontsource/inter": "^5.2.8",
     "i18next": "^27.2.11",
     "i18next-browser-languagedetector": "^8.2.3",
@@ -59,7 +59,7 @@
     "tar@7": "^8.0.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/cli": "^9.1.0",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.20.7",
