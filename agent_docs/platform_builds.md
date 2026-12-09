@@ -74,9 +74,12 @@ docker-compose up         # Run production image at http://localhost:8889
   call (the `cap:*` scripts, `release.yml`, `android-release.yml`) needs Node 24; on Node 22 the CLI
   exits 1 before it syncs anything. `android/` follows the Capacitor 9 template: Gradle wrapper
   9.8.2, Android Gradle Plugin 9.4.1, `compileSdkVersion` 37 and `minSdkVersion` 26 (Android 8.0)
-  in `android/variables.gradle`, JDK 21 unchanged. `app/build.gradle` no longer sets a target SDK:
-  under AGP 9 it follows `compileSdk`. `MainActivity` calls `EdgeToEdge.enable(this)`, and the
-  release build type runs R8 (`minifyEnabled true`). A Capacitor major is migrated with
+  in `android/variables.gradle`, JDK 21 unchanged. `app/build.gradle` sets `targetSdkVersion` from
+  `variables.gradle` (37) explicitly instead of relying on the AGP 9 default. `MainActivity` calls
+  `EdgeToEdge.enable(this)`. The release build type keeps R8 off (`minifyEnabled false`, as before
+  the migration) although the Capacitor 9 template turns it on: no CI job builds the release
+  variant, so enabling R8 needs its own change with `assembleRelease` and a device test. The
+  wrapper pins `distributionSha256Sum`. A Capacitor major is migrated with
   `npx cap migrate`, not by bumping the three packages alone — the Gradle files, the wrapper and
   `MainActivity` change with it.
 - **ChromeOS-optimized `AndroidManifest.xml`** — resizable activity, freeform window support.
