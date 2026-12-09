@@ -143,7 +143,7 @@ Open http://localhost:3000
 | `npm run build`        | Production build to `dist/`       |
 | `npm run preview`      | Build + local preview             |
 | `npm run typecheck`    | TypeScript type check (no emit)   |
-| `npm run lint`         | ESLint 9 flat config (CI gate)    |
+| `npm run lint`         | ESLint 10 flat config (CI gate)   |
 | `npm run lint:fix`     | ESLint with `--fix`               |
 | `npm run format`       | Auto-format with Prettier         |
 | `npm run format:check` | Verify formatting (CI-equivalent) |

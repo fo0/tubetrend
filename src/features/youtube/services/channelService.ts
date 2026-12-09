@@ -433,7 +433,6 @@ export async function getVideosFromChannel(
     );
 
     if (!playlistData.items || playlistData.items.length === 0) {
-      shouldContinue = false;
       break;
     }
 
@@ -463,7 +462,6 @@ export async function getVideosFromChannel(
   }
 
   // Apply limit
-  let processingLimit = allVideos.length;
   if (effectiveMax > 0) {
     // Over-fetch headroom: the videos.list call below post-filters
     // confirmed Shorts (duration < SHORTS_DURATION_THRESHOLD_SECONDS),
@@ -473,8 +471,7 @@ export async function getVideosFromChannel(
     // The final slice to `effectiveMax` happens after Shorts filtering.
     const effectiveLimit = Math.max(effectiveMax, 50);
     if (allVideos.length > effectiveLimit) {
-      processingLimit = effectiveLimit;
-      allVideos = allVideos.slice(0, processingLimit);
+      allVideos = allVideos.slice(0, effectiveLimit);
     }
   }
 

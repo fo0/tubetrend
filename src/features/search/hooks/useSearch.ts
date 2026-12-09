@@ -340,7 +340,7 @@ export function useSearch(apiKey: string | null, options?: UseSearchOptions) {
         // message stays the fallback for errors from outside our own layer.
         const errorMessage =
           err instanceof YouTubeApiError && err.i18n
-            ? t(err.i18n.key, err.i18n.params)
+            ? t(err.i18n.key, err.i18n.params ?? {})
             : err instanceof Error
               ? err.message
               : t("errors.analysisFailed");

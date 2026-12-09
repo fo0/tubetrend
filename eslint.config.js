@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 /**
- * ESLint 9 flat config.
+ * ESLint flat config.
  *
  * Purpose: catch the class of React bugs `tsc` cannot see — hook order violations
  * and stale/incorrect effect dependencies. Rules that `tsc` already enforces

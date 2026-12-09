@@ -908,7 +908,7 @@ export const InputSection: React.FC<InputSectionProps> = ({
               >
                 {MAX_RESULTS_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
-                    {t(opt.labelKey, opt.n ? { n: opt.n } : undefined)}
+                    {t(opt.labelKey, opt.n ? { n: opt.n } : {})}
                   </option>
                 ))}
               </select>

@@ -120,7 +120,7 @@ following on every pull request, so run them locally in this order to catch fail
 ```bash
 npm run format:check  # 1. Prettier verification (read-only)
 npm run typecheck     # 2. tsc --noEmit — strict mode, noUnusedLocals/noUnusedParameters are ON
-npm run lint          # 3. ESLint 9 flat config — react-hooks rules; errors gate, warnings don't
+npm run lint          # 3. ESLint 10 flat config — react-hooks rules; errors gate, warnings don't
 npm run build         # 4. Production build to dist/ — must succeed
 ```
 

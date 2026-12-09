@@ -365,7 +365,7 @@ export const FavoriteRow: React.FC<FavoriteRowProps> = ({
           // from outside our own service layer.
           const message =
             e instanceof YouTubeApiError && e.i18n
-              ? t(e.i18n.key, e.i18n.params)
+              ? t(e.i18n.key, e.i18n.params ?? {})
               : e instanceof Error
                 ? e.message
                 : "";
@@ -886,7 +886,7 @@ export const FavoriteRow: React.FC<FavoriteRowProps> = ({
                       onClick={() => handleChangeMax(opt.value)}
                       className={`w-full text-left px-3 py-2 rounded-md text-sm ${opt.value === currentMax ? "bg-indigo-600 text-white" : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"}`}
                     >
-                      {t(opt.labelKey, opt.n ? { n: opt.n } : undefined)}
+                      {t(opt.labelKey, opt.n ? { n: opt.n } : {})}
                     </button>
                   ))}
                 </div>
