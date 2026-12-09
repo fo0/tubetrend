@@ -13,9 +13,17 @@ updates:
       # react-i18next majors require a matching i18next major, so update them together
       internationalization:
         patterns: ["i18next", "react-i18next"]
+      # @capacitor/android peers on the same @capacitor/core major, and @capacitor/cli
+      # must match both, so a single-package Capacitor bump cannot resolve (ERESOLVE)
+      capacitor:
+        patterns: ["@capacitor/*"]
     ignore:
-      # eslint major: peer-dep conflicts (eslint-config-next still pins ^9)
+      # eslint major: a manual migration (new rules in js.configs.recommended, plugin
+      # peer ranges). @eslint/js peers on the same eslint major, so ignore it in lockstep;
+      # alone it fails `npm ci` with ERESOLVE.
       - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
       # @types/node major: must track the Node 22 runtime, not the latest major
       - dependency-name: "@types/node"

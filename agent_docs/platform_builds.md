@@ -12,12 +12,12 @@ TubeTrend ships one web build (`dist/`) that every other target wraps. Nothing u
 | UI Framework    | React                              | ^19.2.7   |
 | Build Tool      | Vite (+ `@vitejs/plugin-react`)    | ^8.3.0    |
 | Styling         | Tailwind CSS (`@tailwindcss/vite`) | ^4.3.1    |
-| i18n            | i18next + react-i18next            | ^26 / ^17 |
+| i18n            | i18next + react-i18next            | ^27 / ^18 |
 | Icons           | Lucide React                       | ^1.52.0   |
 | Runtime         | Node.js                            | 22+       |
 | Package Manager | npm (lockfile v3)                  | —         |
 | Formatter       | Prettier (pinned, no caret)        | 3.9.9     |
-| Linter          | ESLint 9 flat config               | ^9.39     |
+| Linter          | ESLint 10 flat config              | ^10.16    |
 | Test Framework  | none (Vitest recommended)          | —         |
 
 Distribution wrappers: Capacitor ^8 (Android / ChromeOS), a Manifest-V3 Chrome extension and a multi-stage
