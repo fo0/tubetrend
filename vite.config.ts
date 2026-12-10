@@ -121,7 +121,7 @@ function cspMetaPlugin(): Plugin {
             .find((directive) => directive.startsWith("script-src "))
             ?.split(/\s+/)
             .filter((source) => source.startsWith("'sha256-")) ?? [];
-        const actual = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+        const actual = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)]
           .filter(([, attributes, text]) => !/\bsrc\s*=/i.test(attributes) && text.trim() !== "")
           .map(([, , text]) => cspScriptHash(text));
         const matches =
