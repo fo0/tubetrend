@@ -83,6 +83,15 @@ docker-compose up         # Run production image at http://localhost:8889
   `npx cap migrate`, not by bumping the three packages alone — the Gradle files, the wrapper and
   `MainActivity` change with it.
 - **ChromeOS-optimized `AndroidManifest.xml`** — resizable activity, freeform window support.
+- **No backup, no device transfer (#661)** — the WebView's `localStorage` holds the user's YouTube
+  API key next to the favorites, so nothing of the app's data may leave the device.
+  `AndroidManifest.xml` sets `android:allowBackup="false"` (Auto Backup, `adb backup`) and points
+  `android:dataExtractionRules` (Android 12+) and `android:fullBackupContent` (Android 6–11) at
+  `res/xml/data_extraction_rules.xml` / `res/xml/backup_rules.xml`, which exclude every storage
+  domain from cloud backup **and** device-to-device transfer — on Android 12+ `allowBackup="false"`
+  alone does not reliably stop a transfer. Consequence: favorites and settings do not come back
+  after a reinstall or on a new device; the in-app dashboard backup (JSON export / import) is the
+  way to move them. Keep the three places in step, and do not switch `allowBackup` back on.
 - **Icon** — the launcher icons are the committed `mipmap-*` resources under `android/app/src/main/res/`.
 - **Signing** — currently unsigned (debug key). Production Play Store distribution requires a signing keystore.
 
@@ -112,6 +121,37 @@ docker-compose up         # Run production image at http://localhost:8889
   files in `chrome-extension/` (`manifest.json`, `background.js`, `theme-init.js`) into
   `dist-extension/` and rewrites `index.html`. A new source file there must be added to that copy list.
 - **Build** — `npm run build:extension` produces `dist-extension/`.
+
+## Content-Security-Policy per target
+
+One policy, written once: the `Content-Security-Policy` header in `nginx.conf`.
+
+| Target                        | Where the policy comes from                                           |
+| ----------------------------- | --------------------------------------------------------------------- |
+| Docker / nginx                | the response header, plus the identical `<meta>` in `dist/index.html` |
+| Capacitor APK, static `dist/` | the `<meta http-equiv>` the build injects into `dist/index.html`      |
+| Chrome extension              | `content_security_policy` in the manifest, plus the same `<meta>`     |
+| Dev server (`npm run dev`)    | none — the React Fast Refresh preamble is an inline script            |
+
+- **`cspMetaPlugin` (`vite.config.ts`, `apply: "build"`)** reads the header value out of
+  `nginx.conf`, drops the directives a meta element cannot deliver (`frame-ancestors`,
+  `report-uri`, `sandbox`) and writes the rest into the built `index.html`, directly after the
+  charset declaration. The policy is not repeated in the plugin — change it in `nginx.conf` (both
+  occurrences) and, for the extension, in `chrome-extension/manifest.json`.
+- **The build is the hash check.** The plugin hashes every inline script of the built `index.html`
+  and fails when the result is not exactly the `'sha256-…'` set in `nginx.conf`, or when the two
+  `nginx.conf` occurrences differ.
+- **No anti-framing outside nginx.** `frame-ancestors` only works as a header, so a static host
+  that serves `dist/` without its own `X-Frame-Options` / `frame-ancestors` header can still be
+  framed. The APK and the extension page are not embeddable by a web page in the first place.
+- **Capacitor bridge** — by the Capacitor 9 source (`Bridge.loadWebView`, `JSInjector`) the policy
+  does not reach it: the bridge is injected through `WebViewCompat.addDocumentStartJavaScript`, by
+  the WebView and not as a `<script>` element of the page, and the fallback for old WebViews writes
+  an inline script directly after `<head>`, ahead of the meta element, where the policy does not
+  apply yet. The app imports no Capacitor plugin. Checked in headless Chromium (static server
+  without headers, the fallback injection simulated, the unpacked extension): no violation on load,
+  theme script runs, an injected inline script and a foreign `fetch` / image are blocked.
+  **Not checked on an Android device** — no CI job or local run starts the APK.
 
 ## Build info
 

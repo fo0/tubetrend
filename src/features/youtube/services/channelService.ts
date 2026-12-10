@@ -47,8 +47,8 @@ const autocompleteCache = createTtlCache<"results", ChannelSuggestion[]>(
  * fire an outbound GET to a host the entry's author chose, carrying the
  * victim's IP and User-Agent from inside the app origin — the origin whose
  * localStorage holds the YouTube API key. `isYouTubeImageUrl`
- * (shared/lib/thumbnailUrl) admits only YouTube image hosts; the nginx CSP
- * is a second layer only, and the Capacitor target ships without it.
+ * (shared/lib/thumbnailUrl) admits only YouTube image hosts; the CSP (nginx
+ * header, build-time <meta> on every other target) is a second layer only.
  *
  * Such an entry is KEPT with its thumbnail blanked to `""`: that is exactly the
  * state a suggestion without an avatar already renders in today
