@@ -34,6 +34,8 @@ Session-spanning project knowledge. **Read at session start, update during work.
 
 - **Capacitor 9 needs Node 24 and a migrated `android/` (2026-12-09)** — `@capacitor/cli` 9 has `engines.node >=24` (`npx cap` exits 1 on Node 22), which is why Node 24 is pinned in every workflow, the Dockerfile and `engines`. The package bump alone is not the migration: `npx cap migrate` also rewrites the Gradle files, the wrapper (Gradle 9.8.2, AGP 9.4.1), SDK 37 / minSdk 26 and `MainActivity` (edge-to-edge). No PR check builds the APK — only `release.yml` on `main` and the dispatch-only `android-release.yml` run `./gradlew`. Detail: `agent_docs/platform_builds.md → Capacitor`.
 
+- **The web CSP has one source, and the build checks its hash (2026-12-10, #661)** — `cspMetaPlugin` in `vite.config.ts` copies the `nginx.conf` policy (minus `frame-ancestors`) into `dist/index.html` as a `<meta http-equiv>`, so the APK, the extension and static hosting enforce it too. `npm run build` fails when the inline script in `index.html` no longer hashes to the `'sha256-…'` pinned in `nginx.conf`, or when the two `nginx.conf` occurrences differ — the error prints the hash to paste. Do not copy the policy into the plugin. Never checked on an Android device. Detail: `agent_docs/platform_builds.md → Content-Security-Policy per target`.
+
 - **TypeScript 6 defaults changed (2026-04)** — TS 6 changes many defaults (types=[], esModuleInterop=true, noUncheckedSideEffectImports=true). Our tsconfig explicitly sets most values so impact was minimal. `baseUrl` is deprecated in TS 6 — removed it since paths already use `"./"` prefixes. (2026-04-06)
 
 ## Working Context

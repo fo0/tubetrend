@@ -41,9 +41,9 @@ function isHttpUrl(value: unknown): boolean {
  *     here does not execute script, but it does make every dashboard render fire an
  *     outbound GET to a host the entry's author chose, carrying the victim's IP and
  *     User-Agent from inside the app origin. `isSafeThumbnailUrl`
- *     (shared/lib/thumbnailUrl) admits only YouTube image hosts; the nginx CSP is a
- *     second layer only, and the Capacitor target ships without it. Such an entry is
- *     KEPT with its thumbnail blanked to `""`: that is exactly the state a
+ *     (shared/lib/thumbnailUrl) admits only YouTube image hosts; the CSP (nginx
+ *     header, build-time <meta> on every other target) is a second layer only.
+ *     Such an entry is KEPT with its thumbnail blanked to `""`: that is exactly the state a
  *     thumbnail-less video already renders in, so the beacon dies without the row
  *     disappearing.
  *

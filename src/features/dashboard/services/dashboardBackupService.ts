@@ -57,7 +57,8 @@ function isHttpUrl(value: unknown): boolean {
  *     outbound GET to a host the author of the backup file chose: a beacon confirming
  *     the import, with the victim's IP and User-Agent, from inside the app origin.
  *     `isSafeThumbnailUrl` (shared/lib/thumbnailUrl) admits only YouTube image hosts;
- *     the nginx CSP is a second layer only, and the Capacitor target ships without it.
+ *     the CSP (nginx header, build-time <meta> on every other target) is a second
+ *     layer only.
  *
  * Genuine exports only ever contain `https://www.youtube.com/watch?v=<id>` for `url`
  * (built in trendAnalysisService) and a YouTube image thumbnail or `""`. A bad `url`
