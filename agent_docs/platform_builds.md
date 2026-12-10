@@ -83,6 +83,15 @@ docker-compose up         # Run production image at http://localhost:8889
   `npx cap migrate`, not by bumping the three packages alone — the Gradle files, the wrapper and
   `MainActivity` change with it.
 - **ChromeOS-optimized `AndroidManifest.xml`** — resizable activity, freeform window support.
+- **No backup, no device transfer (#661)** — the WebView's `localStorage` holds the user's YouTube
+  API key next to the favorites, so nothing of the app's data may leave the device.
+  `AndroidManifest.xml` sets `android:allowBackup="false"` (Auto Backup, `adb backup`) and points
+  `android:dataExtractionRules` (Android 12+) and `android:fullBackupContent` (Android 6–11) at
+  `res/xml/data_extraction_rules.xml` / `res/xml/backup_rules.xml`, which exclude every storage
+  domain from cloud backup **and** device-to-device transfer — on Android 12+ `allowBackup="false"`
+  alone does not reliably stop a transfer. Consequence: favorites and settings do not come back
+  after a reinstall or on a new device; the in-app dashboard backup (JSON export / import) is the
+  way to move them. Keep the three places in step, and do not switch `allowBackup` back on.
 - **Icon** — the launcher icons are the committed `mipmap-*` resources under `android/app/src/main/res/`.
 - **Signing** — currently unsigned (debug key). Production Play Store distribution requires a signing keystore.
 

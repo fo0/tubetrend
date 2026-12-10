@@ -14,6 +14,8 @@ Session-spanning project knowledge. **Read at session start, update during work.
 
 - **Electron desktop target removed (owner decision, 2026-10-18, #591, ADR-0002)** — `electron/`, both `electron-builder*.json`, the Chromebook `.deb`, the `electron:*` / `build:win` / `build:chromebook` scripts and `scripts/generate-icon.mjs` + `build/icon.png` are gone; `electron-release.yml` became `release.yml` (extension zip + Android APK + GitHub Release on every push to `main`). ChromeOS is served by the Capacitor APK. Do not reintroduce Electron or electron-builder.
 
+- **Android backup is off (owner decision, 2026-12-10, #661)** — `allowBackup="false"` plus `data_extraction_rules.xml` / `backup_rules.xml` that exclude every storage domain, because the WebView's `localStorage` holds the user's YouTube API key. Favorites are not restored after a reinstall or device change; the in-app JSON backup is the way. Do not switch it back on. Detail: `agent_docs/platform_builds.md → Capacitor`.
+
 - **Allowlist = one `mcp__<server>__*` glob per spelling (owner decision)** — 16 redundant per-tool entries were pruned from `.claude/settings.json`; only the three Claude-Code-Remote globs and `mcp__github__(un)subscribe_pr_activity` remain (the latter two only because no `mcp__github__*` glob exists). Self-heal by _appending_ a missing glob. Do not re-add per-tool entries a glob already matches, and never write a `deny`/`ask` block. Full rule: `agent_docs/mcp_catalog.md → Allowlist shape`. (2026-08-02)
 
 ## Gotchas & Pitfalls

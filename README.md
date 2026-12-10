@@ -68,6 +68,11 @@ Download the `.apk` from [Releases](https://github.com/fo0/tubetrend/releases).
 2. Open the downloaded `.apk` file
 3. Install and launch from the app launcher
 
+The Android app keeps its data out of Android's cloud backup and device-to-device transfer,
+because that data includes your YouTube API key. Favorites and settings are therefore not restored
+after a reinstall or on a new device — export a **Backup** from the dashboard first and import it
+there.
+
 To build from source:
 
 **Prerequisites:** Node.js v24+, JDK 21 (Temurin), and the Android SDK (Android Studio or

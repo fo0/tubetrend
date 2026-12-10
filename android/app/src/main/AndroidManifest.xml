@@ -11,8 +11,24 @@
     <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
     <uses-feature android:name="android.hardware.screen.landscape" android:required="false" />
 
+    <!--
+        Backup is off on every channel. The WebView's localStorage (app_webview/ in the
+        app's data directory) holds the user's YouTube API key next to the favorites, so
+        an Auto Backup, an `adb backup` or a device-to-device transfer would carry the key
+        off the device.
+        - allowBackup="false" turns off Auto Backup and adb backup. On Android 12+ it does
+          not reliably turn off device-to-device transfer, hence:
+        - dataExtractionRules (Android 12+, API 31) excludes every storage domain from
+          cloud backup AND device transfer.
+        - fullBackupContent (Android 6-11) excludes the same domains, so the data stays
+          excluded even if allowBackup is ever switched back on.
+        Consequence: favorites and settings are not restored after a reinstall or on a new
+        device. The in-app dashboard backup (JSON export / import) is the way to move them.
+    -->
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
