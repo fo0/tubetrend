@@ -16,7 +16,7 @@ TubeTrend ships one web build (`dist/`) that every other target wraps. Nothing u
 | Icons           | Lucide React                       | ^1.52.0   |
 | Runtime         | Node.js                            | 24+       |
 | Package Manager | npm (lockfile v3)                  | —         |
-| Formatter       | Prettier (pinned, no caret)        | 3.9.9     |
+| Formatter       | Prettier (pinned, no caret)        | 3.10.1    |
 | Linter          | ESLint 10 flat config              | ^10.16    |
 | Test Framework  | none (Vitest recommended)          | —         |
 
