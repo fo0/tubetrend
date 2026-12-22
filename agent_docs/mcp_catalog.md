@@ -37,8 +37,9 @@ Binding rules for this repo's allowlist:
 - **Narrow exception while no glob exists:** `mcp__github__subscribe_pr_activity` and
   `mcp__github__unsubscribe_pr_activity` stay listed because there is no `mcp__github__*` glob. If that glob is ever
   added, both entries become redundant — drop them in the same edit.
-- **Self-heal = append a glob.** A tool that still prompts means its server spelling has no glob yet: append
-  `mcp__<that server>__*` and commit it on the current branch/PR. Never reorder or delete a glob.
+- **Self-heal = append a glob, in a local session only.** A tool that still prompts there means its server spelling has
+  no glob yet: append `mcp__<that server>__*` and commit it on the current branch/PR. Never reorder or delete a glob. A
+  web/cloud session appends nothing (_Prompt-free triggers everywhere_ below).
 - **Never write a `deny` or `ask` block.** Unconditional, no exceptions.
 
 ## Prompt-free triggers everywhere (one-time)

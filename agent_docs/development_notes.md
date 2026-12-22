@@ -1,7 +1,6 @@
 # Development Notes — Detail
 
-Offloaded from `CLAUDE.md` (2026-08-14) per `agent_docs/context_budget.md` ladder step 8/10. CLAUDE.md keeps the two
-notes an agent needs before touching anything; the rest lives here. Platform/build specifics stay in
+On-demand toolchain notes behind `CLAUDE.md → Coding Conventions`. Platform/build specifics stay in
 `agent_docs/platform_builds.md`, conventions in `agent_docs/coding_conventions.md`, live gotchas in `MEMORY.md`.
 
 ## Toolchain

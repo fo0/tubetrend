@@ -1,6 +1,6 @@
 # Environment Variables & Secrets
 
-Offloaded from `CLAUDE.md` (2026-07-26) per `agent_docs/context_budget.md` ladder step 2. CLAUDE.md keeps the 3 critical vars; the full list and the secret-location table live here.
+On-demand detail behind `CLAUDE.md → Environment Variables`, which names no variable: the full list and the secret-location table live here.
 
 Vite exposes **only** `VITE_`-prefixed variables to the client bundle. Copy `.env.example` → `.env.local`. Restart the dev server after changing env vars — Vite reads them at startup.
 
@@ -77,7 +77,7 @@ docker build --build-arg GIT_COMMIT_HASH="$(git rev-parse HEAD)" \
 
 ## Moved from `CLAUDE.md → Environment Variables` (2026-10-04, offload ladder step 10)
 
-Only `VITE_`-prefixed vars reach the client: `VITE_DEFAULT_SEARCH`, `VITE_GIT_COMMIT_HASH`, `VITE_GIT_BRANCH`. Full list: above.
+Only `VITE_`-prefixed vars reach the client, and client code reads just one of them, `VITE_DEFAULT_SEARCH`; `VITE_GIT_COMMIT_HASH` and `VITE_GIT_BRANCH` are build-time only. Full list: above.
 
 ### Secrets Locations
 
