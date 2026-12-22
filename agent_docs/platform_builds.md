@@ -1,6 +1,6 @@
 # Platform Builds & Development Notes — Detail
 
-Offloaded from `CLAUDE.md` (2026-07-26, extended 2026-08-14) per `agent_docs/context_budget.md` ladder step 8 / 10. CLAUDE.md keeps the load-bearing development notes (the two toolchain traps under _Coding Conventions_) and a one-line stack summary; the full tech-stack table and the per-platform detail live here.
+On-demand detail behind the one-line `CLAUDE.md → Tech Stack`: the full tech-stack table and the per-platform build notes. The two toolchain traps are in `agent_docs/coding_conventions.md`.
 
 TubeTrend ships one web build (`dist/`) that every other target wraps. Nothing under `src/` is platform-specific.
 
@@ -67,7 +67,7 @@ docker-compose up         # Run production image at http://localhost:8889
 - **Toolchain prerequisites** — unlike every other target, the `cap:build*` scripts need more than Node:
   **JDK 21 (Temurin)** and the **Android SDK** (`ANDROID_HOME`), because the last step is a Gradle
   build inside `android/`. `.github/workflows/android-release.yml` sets both up via
-  `actions/setup-java@v5` (`java-version: "21"`) and `android-actions/setup-android@v4`; the same
+  `actions/setup-java` (`java-version: "21"`) and `android-actions/setup-android`; the same
   requirement applies to the `build-android` job in `release.yml`. Without them
   `npm run cap:build:debug` fails at `./gradlew`, not at the Vite build.
 - **Capacitor 9 toolchain** — `@capacitor/cli` 9 declares `engines.node >=24`, so every `npx cap …`

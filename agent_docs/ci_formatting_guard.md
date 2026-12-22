@@ -11,7 +11,7 @@ Stops the recurring CI failure where the format check reports style issues on a 
 
 ## Problem
 
-Hand-edited files — long Markdown tables like `BACKLOG.md` and the wide tables in `CLAUDE.md` above all — drift from the formatter's normalization (column padding, wrapping at `printWidth: 100`). They get committed unformatted, CI's format check fails, and without a local guard the failure only surfaces after the push. Recurring, disruptive, blocks the green build.
+Hand-edited files — long Markdown tables like `BACKLOG.md` above all — drift from the formatter's normalization (column padding, wrapping at `printWidth: 100`). They get committed unformatted, CI's format check fails, and without a local guard the failure only surfaces after the push. Recurring, disruptive, blocks the green build.
 
 ## Goal
 

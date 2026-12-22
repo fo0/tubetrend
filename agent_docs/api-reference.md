@@ -49,7 +49,7 @@ channel-listing code on this path — swapping in a paginated `search` silently 
 
 ## Client-Side Storage (localStorage)
 
-All storage access goes through the type-safe `StorageAdapter` in `src/shared/lib/storage.ts`.
+New storage code goes through `safeRead` / `safeWrite` in `src/shared/lib/storage.ts`; the older direct `localStorage` calls are listed in `agent_docs/key-patterns.md → Type-Safe Storage Adapter`.
 
 ### YouTube API Keys
 
