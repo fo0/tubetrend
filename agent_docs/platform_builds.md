@@ -6,19 +6,21 @@ TubeTrend ships one web build (`dist/`) that every other target wraps. Nothing u
 
 ## Tech stack (full table)
 
-| Component       | Technology                         | Version   |
-| --------------- | ---------------------------------- | --------- |
-| Language        | TypeScript (strict)                | ~6.0.3    |
-| UI Framework    | React                              | ^19.2.7   |
-| Build Tool      | Vite (+ `@vitejs/plugin-react`)    | ^8.4.1    |
-| Styling         | Tailwind CSS (`@tailwindcss/vite`) | ^4.3.1    |
-| i18n            | i18next + react-i18next            | ^27 / ^18 |
-| Icons           | Lucide React                       | ^1.89.0   |
-| Runtime         | Node.js                            | 24+       |
-| Package Manager | npm (lockfile v3)                  | —         |
-| Formatter       | Prettier (pinned, no caret)        | 3.10.2    |
-| Linter          | ESLint 10 flat config              | ^10.16    |
-| Test Framework  | none (Vitest recommended)          | —         |
+Majors only; the exact ranges are in `package.json`.
+
+| Component       | Technology                         | Version |
+| --------------- | ---------------------------------- | ------- |
+| Language        | TypeScript (strict)                | 6       |
+| UI Framework    | React                              | 19      |
+| Build Tool      | Vite (+ `@vitejs/plugin-react`)    | 8       |
+| Styling         | Tailwind CSS (`@tailwindcss/vite`) | 4       |
+| i18n            | i18next + react-i18next            | 27 / 18 |
+| Icons           | Lucide React                       | 1       |
+| Runtime         | Node.js                            | 24+     |
+| Package Manager | npm (lockfile v3)                  | —       |
+| Formatter       | Prettier (pinned, no caret)        | 3.10.2  |
+| Linter          | ESLint 10 flat config              | 10      |
+| Test Framework  | none (Vitest recommended)          | —       |
 
 Distribution wrappers: Capacitor ^9 (Android / ChromeOS), a Manifest-V3 Chrome extension and a multi-stage
 Docker image — all wrapping the same `dist/`. The Electron desktop target was removed on 2026-10-18 (#591).
