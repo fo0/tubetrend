@@ -4,7 +4,7 @@ Session-spanning project knowledge. **Read at session start, update during work.
 
 ## Architecture Decisions
 
-- **Review is on-demand only** — `/basic-review` is the sole entry point (renamed from `/review` on 2026-09-23 so it no longer collides with Claude Code's own `/review`); done-skill never triggers it. `review_process.md` says _how_ a review runs, not _when_. Do not reintroduce "every implementation triggers a full review". (2026-08-02)
+- **A due review needs no request (decided with optimizer v1.104.3, 2026-12-23)** — a full review runs before a push that runs CI, in orchestrator mode once per milestone over the combined diff; any further review only on request. The `done` skill never starts one. Rule: `agent_docs/review_process.md → Core Rules` 1.
 
 - **Commit style is Conventional Commits** — `type(scope): description`, per CLAUDE.md → Git Conventions and all of the git history. Do not reintroduce CONTRIBUTING.md's old prose style (`Add feature X`). (2026-08-02)
 
@@ -47,3 +47,7 @@ Session-spanning project knowledge. **Read at session start, update during work.
 - **YouTube Data API v3 quota** — Free tier is 10,000 units/day. Search costs 100 units, videos/channels cost 1. Quota resets at midnight Pacific Time. The app tracks usage client-side in localStorage. (2026-04-03)
 
 ## User Preferences
+
+## Archive
+
+- `agent_docs/memory_archive/2026-12.md` — the superseded "review is on-demand only" decision of 2026-08-02 (archived 2026-12-23)
