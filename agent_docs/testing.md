@@ -40,7 +40,7 @@ Ordered by risk × churn:
 1. `favoritesService` — CRUD + cache invalidation, the most stateful module.
 2. `trendAnalysisService` — pure math, trivially testable, currently the highest-value/lowest-effort target.
 3. `quotaService` — cost accounting + Pacific-Time daily reset (needs a fake clock).
-4. `eventBus` — typed emit/subscribe, dual DOM emission, listener cleanup.
+4. `eventBus` — typed emit/subscribe, listener cleanup.
 5. `storage` — `safeRead`/`safeWrite` fallback behavior under quota errors and disabled storage.
 
 ## Constraints (autonomy + zero-cost)

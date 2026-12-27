@@ -99,6 +99,7 @@ An ADR this work wrote or changed: its file over 8,000 chars (`wc -c`) → move 
 - **Feature branch:** `git push` (use `git push -u origin <branch>` on first push) — **only if explicitly asked**. Project rule per CLAUDE.md → _Workflow Triggers_: do NOT push unless the user requests it.
 - **Main branch:** never push without explicit user command, and never on red.
 - **Never force-push** unless user explicitly requests.
+- **Nobody asked** → stop after the commit and name the unpushed branch in `Next:`. What else counts as asked: `.claude/skills/orca/SKILL.md` → contract 11.
 
 ### 8. Suggest PR + CI (feature branch only)
 
