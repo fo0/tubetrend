@@ -4,7 +4,7 @@ On-demand detail behind `CLAUDE.md → Key Patterns`, which only names the patte
 
 ## Type-Safe Event Bus
 
-Cross-component communication without prop drilling. Events are typed via an `EventMap` interface, which gives compile-time safety on both emit and subscribe. Dual emission: a custom `EventBus` class plus a native DOM `CustomEvent`, so non-React listeners can hook in too. The React hook `useEventBus(event, callback)` handles subscribe/unsubscribe lifecycle.
+Cross-component communication without prop drilling. Events are typed via an `EventMap` interface, which gives compile-time safety on both emit and subscribe. The `EventBus` class is the only delivery channel: nothing is mirrored to a DOM `CustomEvent`, and a subscriber outside React uses `eventBus.on()`. The React hook `useEventBus(event, callback)` handles subscribe/unsubscribe lifecycle.
 
 **Location:** `src/shared/lib/eventBus.ts`
 
@@ -41,7 +41,7 @@ No external AI. Two weighted components:
 - **Velocity score (70%):** `log10(viewsPerHour + 1) * 20`, capped at 100
 - **Engagement score (30%):** `engagementRate * 10`, capped at 100
 
-Trend labels are assigned by threshold: Viral / Hot / Rising / Steady / Slow.
+There are no trend labels: thresholds on velocity, engagement and age only drive the `reasoning` sentence (`generateReasoning()`).
 
 **Location:** `src/features/videos/services/trendAnalysisService.ts`
 
@@ -93,7 +93,7 @@ Export runs client-side over the already-sorted list via `buildResultsCsv` / `bu
 ## Error Handling
 
 - Try-catch with fallback values around storage access (see Storage Adapter above).
-- Custom `YouTubeApiError` class for API-layer errors, carrying the HTTP status and the API reason code.
+- Custom `YouTubeApiError` class for API-layer errors, carrying the HTTP status, `isQuotaError` and an `i18n` descriptor (key + params) the UI translates.
 - `ErrorBoundary` (the project's only class component) catches fatal React render crashes.
 
 **Location:** `src/shared/lib/storage.ts`, `src/features/youtube/`, `src/shared/components/`

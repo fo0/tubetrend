@@ -33,8 +33,8 @@ channel-listing code on this path — swapping in a paginated `search` silently 
 ### Error Handling
 
 - `YouTubeApiError` class in `youtubeApiClient.ts` wraps API errors
-- HTTP 403 → quota exhausted detection
-- HTTP 400 → invalid API key detection
+- Quota and key errors are recognized by YouTube's error message, not by the HTTP status: one with `quota` marks the
+  quota as exhausted, one with `api key not valid` reports an invalid key
 - HTTP 500/502/503/504 and a request that got no answer while online are repeated **once** after 1 s
   (`fetchWithRetry`); 5xx answers are not billed, so the repeat costs no quota. Offline and aborts are never
   retried
@@ -109,10 +109,10 @@ here in the same commit.
 | `tt.theme`         | `STORAGE_KEYS.THEME` (`shared/constants/config.ts`)    | `index.html` (inline FOUC script) and `chrome-extension/theme-init.js` (same script, extracted) | Both run **before** the React bundle loads, so they cannot import a module. Breaking them re-introduces the dark/light FOUC flash.                         |
 | `tt.lang.explicit` | `STORAGE_KEYS.LANGUAGE` (`shared/constants/config.ts`) | `LANG_STORAGE_KEY` in `src/i18n/config.ts` (own `export const`, same literal)                   | Could import, but does not — `i18n/config.ts` is the i18next bootstrap and keeps its detector key local. Drift silently resets the user's language choice. |
 
-`chrome-extension/theme-init.js` is a byte-for-byte copy of the `index.html` script (extracted for
-Manifest-V3 CSP compliance, see `agent_docs/platform_builds.md → Chrome Extension`), so a change to
-one must be mirrored in the other. Every other key in the tables above is read only through
-`STORAGE_KEYS`.
+`chrome-extension/theme-init.js` re-implements the `index.html` script as an external file
+(Manifest-V3 CSP, see `agent_docs/platform_builds.md → Chrome Extension`): the logic is identical, the
+text is not, so a change to the logic of one must be mirrored in the other. Every other key in the
+tables above is read only through `STORAGE_KEYS`.
 
 #### A third site moves with the `index.html` script: the CSP hash
 
