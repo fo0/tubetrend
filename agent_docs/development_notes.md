@@ -10,6 +10,13 @@ On-demand toolchain notes behind `CLAUDE.md → Coding Conventions`. Platform/bu
   `npm run typecheck` and therefore the build, not just the linter.
 - **`moduleResolution: "bundler"`** — any tool that assumes Node-style resolution (older Jest setups, some codemods)
   needs extra configuration before it will resolve this project's imports.
+- **Two TypeScript versions are installed on purpose (2026-12-30, #714).** `@typescript/native`
+  (`npm:typescript@~7.1.2`) provides `tsc`; `typescript` (`npm:@typescript/typescript6@~6.0.2`) provides the
+  TypeScript 6 API that `typescript-eslint` needs (its peer range ends below 6.1) and that `cap` uses to load
+  `capacitor.config.ts`. Keep the alias name `@typescript/native`: TypeScript 6 also installs a `tsc` (as
+  `@typescript/old`), and on a clean install npm links the one whose path sorts first. After changing either entry,
+  `./node_modules/.bin/tsc -v` must print 7.x. Dependabot skips `npm:` aliases, so bump both by hand; once
+  `typescript-eslint` accepts TypeScript 7 as its peer, go back to one plain `typescript`.
 
 ## ESLint does not duplicate `tsc`
 

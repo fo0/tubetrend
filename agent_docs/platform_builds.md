@@ -10,7 +10,7 @@ Majors only; the exact ranges are in `package.json`.
 
 | Component       | Technology                         | Version |
 | --------------- | ---------------------------------- | ------- |
-| Language        | TypeScript (strict)                | 6       |
+| Language        | TypeScript (strict)                | 7       |
 | UI Framework    | React                              | 19      |
 | Build Tool      | Vite (+ `@vitejs/plugin-react`)    | 8       |
 | Styling         | Tailwind CSS (`@tailwindcss/vite`) | 4       |
@@ -46,6 +46,7 @@ docker-compose up         # Run production image at http://localhost:8889
 - `moduleResolution: "bundler"` + `allowImportingTsExtensions: true` (Vite-style).
 - If adding tooling that assumes Node-style resolution (older Jest, ts-node), additional config may be needed.
 - `noUnusedLocals` and `noUnusedParameters` are enabled — unused variables are type errors, not warnings.
+- Two TypeScript versions are installed on purpose: `agent_docs/development_notes.md → Toolchain`.
 - TypeScript 6 changed defaults; `baseUrl` is deprecated and was removed from `tsconfig.json`.
 
 ## i18n details
